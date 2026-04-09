@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masters Pool Command Center</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121a2b;
+      --panel-2: #18233a;
+      --text: #eef2ff;
+      --muted: #a8b3cf;
+      --accent: #1dd3b0;
+      --accent-2: #f59e0b;
+      --danger: #ef4444;
+      --good: #22c55e;
+      --border: #2b3650;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(180deg, #08101d 0%, #0e1728 100%);
+      color: var(--text);
+    }
+
+    header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 16, 29, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .panel h2, .panel h3 {
+      margin-top: 0;
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select, input, button, textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 12px;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    button {
+      cursor: pointer;
+      background: linear-gradient(135deg, #14b8a6 0%, #0ea5e9 100%);
+      border: none;
+      font-weight: 700;
+    }
+
+    button.secondary {
+      background: #23314e;
+      border: 1px solid var(--border);
+    }
+
+    button.warn {
+      background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .main {
+      display: grid;
+      gap: 20px;
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .card .kicker {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .card .value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      position: sticky;
+      top: 0;
+      background: var(--panel);
+    }
+
+    .table-wrap {
+      max-height: 540px;
+      overflow: auto;
+      border-radius: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .alive, .made, .advanced, .pending, .safe {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+    }
+
+    .out, .missed, .eliminated {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
+    .neutral {
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+    }
+
+    .event-log {
+      max-height: 260px;
+      overflow: auto;
+      display: grid;
+      gap: 10px;
+    }
+
+    .event-item {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .rules ul {
+      margin: 8px 0 0 18px;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .summary-cards {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Masters Pool Command Center</h1>
+    <div class="sub">Live tracker for BITW, Survivor, Big Dub, Reverse Dub, and Tuna. Data saves in your browser automatically.</div>
+  </header>
+
+  <div class="layout">
+    <aside class="panel">
+      <h2>Live Update Controls</h2>
+      <div class="controls">
+        <div>
+          <label for="roundSelect">Round</label>
+          <select id="roundSelect">
+            <option value="1">Round 1</option>
+            <option value="2">Round 2</option>
+            <option value="3">Round 3</option>
+            <option value="4">Round 4</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="golferSelect">Golfer</label>
+          <select id="golferSelect"></select>
+        </div>
+
+        <div>
+          <label for="eventType">Event Type</label>
+          <select id="eventType">
+            <option value="birdie">Birdie (+1 BITW)</option>
+            <option value="eagle">Eagle (+2 BITW)</option>
+            <option value="double">Double Bogey</option>
+            <option value="survivorScore">Set Survivor Round Score</option>
+            <option value="madeCut">Made Cut</option>
+            <option value="missedCut">Missed Cut</option>
+            <option value="note">Manual Note</option>
+          </select>
+        </div>
+
+        <div id="scoreFieldWrap" style="display:none;">
+          <label for="scoreInput">Round Score (example: -4, E, +2)</label>
+          <input id="scoreInput" type="text" placeholder="-4" />
+        </div>
+
+        <div id="noteFieldWrap" style="display:none;">
+          <label for="noteInput">Manual Note</label>
+          <textarea id="noteInput" placeholder="Rory birdied 3 and 4 in a row..."></textarea>
+        </div>
+
+        <div class="grid-2">
+          <button id="applyEventBtn">Apply Update</button>
+          <button class="secondary" id="undoBtn">Undo Last</button>
+        </div>
+
+        <div class="grid-2">
+          <button class="secondary" id="recalcSurvivorBtn">Recalculate Survivor Eliminations</button>
+          <button class="secondary" id="exportBtn">Export JSON</button>
+        </div>
+
+        <div class="grid-2">
+          <button class="secondary" id="importBtn">Import JSON</button>
+          <button class="warn" id="resetBtn">Reset Scoreboard</button>
+        </div>
+
+        <div>
+          <label for="importFile" style="display:none;">Import</label>
+          <input id="importFile" type="file" accept="application/json" style="display:none;" />
+        </div>
+      </div>
+
+      <div class="panel rules" style="margin-top:16px; padding:14px;">
+        <h3>Rules</h3>
+        <ul>
+          <li><strong>BITW:</strong> Birdie = 1, Eagle = 2.</li>
+          <li><strong>Survivor:</strong> bottom 3 eliminated each round based on that round's score.</li>
+          <li><strong>Big Dub:</strong> first double bogey eliminates that entry.</li>
+          <li><strong>Reverse Dub:</strong> must record at least one double bogey in a round to advance.</li>
+          <li><strong>Tuna:</strong> golfer must make the cut after Round 2.</li>
+        </ul>
+        <div class="footer-note">Tip: enter Survivor scores after each round, then hit <em>Recalculate Survivor Eliminations</em>.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="summary-cards">
+        <div class="card"><div class="kicker">Leader</div><div class="value" id="leaderCard">—</div></div>
+        <div class="card"><div class="kicker">BITW High</div><div class="value" id="bitwHighCard">0</div></div>
+        <div class="card"><div class="kicker">Big Dub Alive</div><div class="value" id="bigDubAliveCard">12</div></div>
+        <div class="card"><div class="kicker">Reverse Dub Advanced</div><div class="value" id="reverseAdvancedCard">12</div></div>
+        <div class="card"><div class="kicker">Tuna Made Cut</div><div class="value" id="tunaMadeCard">0</div></div>
+      </section>
+
+      <section class="panel">
+        <h2>Participant Scoreboard</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Participant</th>
+                <th>BITW</th>
+                <th>BITW Golfer</th>
+                <th>Survivor</th>
+                <th>Big Dub</th>
+                <th>Reverse Dub</th>
+                <th>Tuna</th>
+              </tr>
+            </thead>
+            <tbody id="scoreboardBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Golfer-to-Participant Map</h2>
+        <div class="table-wrap" style="max-height:300px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Golfer</th>
+                <th>BITW</th>
+                <th>Survivor</th>
+                <th>Big Dub</th>
+                <th>Reverse Dub</th>
+                <th>Tuna</th>
+              </tr>
+            </thead>
+            <tbody id="golferMapBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Event Log</h2>
+        <div class="event-log" id="eventLog"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const initialParticipants = [
+      { name: 'Marty', BITW: 'Scheffler', Survivor: 'Bhatia', BigDub: 'Benny Griffin', ReverseDub: 'Stevens', Tuna: 'Bradley' },
+      { name: 'Nick', BITW: 'Rahm', Survivor: 'Lowry', BigDub: 'Eschavarria', ReverseDub: 'Berger', Tuna: 'Gerard' },
+      { name: 'Higgy', BITW: 'Oberg', Survivor: 'Reed', BigDub: 'Adam Scott', ReverseDub: 'Reitan', Tuna: 'Noren' },
+      { name: 'Pootie', BITW: 'Dechambeau', Survivor: 'Knapp', BigDub: 'Bridgman', ReverseDub: 'Kitayama', Tuna: 'McNealy' },
+      { name: 'Cal', BITW: 'Rory', Survivor: 'Straka', BigDub: 'Jason Day', ReverseDub: 'Gerard', Tuna: 'Morikawa' },
+      { name: 'Cam', BITW: 'Schauffele', Survivor: 'Macintire', BigDub: 'Spieth', ReverseDub: 'McCarty', Tuna: 'Kim' },
+      { name: 'LAMMERS', BITW: 'Young', Survivor: 'Gotterup', BigDub: 'Henley', ReverseDub: 'Cantlay', Tuna: 'Rose' },
+      { name: 'Max', BITW: 'Thomas', Survivor: 'Spaun', BigDub: 'Woo Kim', ReverseDub: 'Brennan', Tuna: 'Rahm' },
+      { name: 'Even', BITW: 'Fitzpatrick', Survivor: 'Fleetwood', BigDub: 'Hatton', ReverseDub: 'Harman', Tuna: 'Griffin' },
+      { name: 'Tom', BITW: 'Rose', Survivor: 'Hovland', BigDub: 'Conners', ReverseDub: 'Novak', Tuna: 'Bridgman' },
+      { name: 'JNO', BITW: 'Morikawa', Survivor: 'Matsuyama', BigDub: 'Im', ReverseDub: 'Kim', Tuna: 'Bhatia' },
+      { name: 'Chalky', BITW: 'Woo lee', Survivor: 'Koepka', BigDub: 'Bradley', ReverseDub: 'Rai', Tuna: 'Reed' }
+    ];
+
+    function createInitialState() {
+      return {
+        participants: initialParticipants.map(p => ({
+          ...p,
+          bitwPoints: 0,
+          birdies: 0,
+          eagles: 0,
+          survivorAlive: true,
+          survivorEliminatedRound: null,
+          survivorScores: { 1: null, 2: null, 3: null, 4: null },
+          bigDubAlive: true,
+          bigDubDoubleRound: null,
+          reverseDubAlive: true,
+          reverseDubAdvancedRounds: { 1: false, 2: false, 3: false, 4: false },
+          reverseDubEliminatedRound: null,
+          tunaStatus: 'Pending'
+        })),
+        events: [],
+        history: []
+      };
+    }
+
+    let state = loadState();
+
+    const golferSelect = document.getElementById('golferSelect');
+    const eventType = document.getElementById('eventType');
+    const scoreFieldWrap = document.getElementById('scoreFieldWrap');
+    const noteFieldWrap = document.getElementById('noteFieldWrap');
+    const scoreInput = document.getElementById('scoreInput');
+    const noteInput = document.getElementById('noteInput');
+    const roundSelect = document.getElementById('roundSelect');
+
+    function loadState() {
+      const saved = localStorage.getItem('mastersPoolState');
+      if (!saved) return createInitialState();
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem('mastersPoolState', JSON.stringify(state));
+    }
+
+    function snapshot() {
+      state.history.push(JSON.stringify(state.participants));
+      if (state.history.length > 100) state.history.shift();
+    }
+
+    function getAllGolfers() {
+      const golfers = new Set();
+      state.participants.forEach(p => {
+        golfers.add(p.BITW);
+        golfers.add(p.Survivor);
+        golfers.add(p.BigDub);
+        golfers.add(p.ReverseDub);
+        golfers.add(p.Tuna);
+      });
+      return [...golfers].sort((a, b) => a.localeCompare(b));
+    }
+
+    function populateGolferSelect() {
+      golferSelect.innerHTML = getAllGolfers().map(g => `<option value="${g}">${g}</option>`).join('');
+    }
+
+    function findParticipantByGolfer(poolKey, golfer) {
+      return state.participants.find(p => p[poolKey] === golfer);
+    }
+
+    function parseScore(score) {
+      if (score === null || score === undefined) return null;
+      const s = String(score).trim().toUpperCase();
+      if (s === 'E') return 0;
+      const n = Number(s);
+      return Number.isNaN(n) ? null : n;
+    }
+
+    function scoreDisplay(val) {
+      if (val === null || val === undefined) return '—';
+      if (val === 0) return 'E';
+      return val > 0 ? `+${val}` : `${val}`;
+    }
+
+    function addEventLog(message) {
+      state.events.unshift({
+        time: new Date().toLocaleString(),
+        message
+      });
+      state.events = state.events.slice(0, 100);
+    }
+
+    function applyEvent() {
+      const golfer = golferSelect.value;
+      const type = eventType.value;
+      const round = Number(roundSelect.value);
+
+      snapshot();
+
+      if (type === 'birdie') {
+        const p = findParticipantByGolfer('BITW', golfer);
+        if (!p) return alert('No BITW entry found for that golfer.');
+        p.bitwPoints += 1;
+        p.birdies += 1;
+        addEventLog(`${golfer} birdie — ${p.name} gains 1 BITW point.`);
+      }
+
+      if (type === 'eagle') {
+        const p = findParticipantByGolfer('BITW', golfer);
+        if (!p) return alert('No BITW entry found for that golfer.');
+        p.bitwPoints += 2;
+        p.eagles += 1;
+        addEventLog(`${golfer} eagle — ${p.name} gains 2 BITW points.`);
+      }
+
+      if (type === 'double') {
+        const big = findParticipantByGolfer('BigDub', golfer);
+        if (big && big.bigDubAlive) {
+          big.bigDubAlive = false;
+          big.bigDubDoubleRound = round;
+          addEventLog(`${golfer} made a double bogey — ${big.name} is OUT in Big Dub.`);
+        }
+
+        const rev = findParticipantByGolfer('ReverseDub', golfer);
+        if (rev && rev.reverseDubAlive) {
+          rev.reverseDubAdvancedRounds[round] = true;
+          addEventLog(`${golfer} made a double bogey — ${rev.name} ADVANCES in Reverse Dub for Round ${round}.`);
+        }
+
+        if (!big && !rev) {
+          addEventLog(`${golfer} made a double bogey.`);
+        }
+      }
+
+      if (type === 'survivorScore') {
+        const value = parseScore(scoreInput.value);
+        const p = findParticipantByGolfer('Survivor', golfer);
+        if (!p) return alert('No Survivor entry found for that golfer.');
+        if (value === null) return alert('Enter a valid score like -4, E, or +2.');
+        p.survivorScores[round] = value;
+        addEventLog(`${golfer} posted ${scoreDisplay(value)} in Round ${round} — Survivor score set for ${p.name}.`);
+      }
+
+      if (type === 'madeCut' || type === 'missedCut') {
+        const p = findParticipantByGolfer('Tuna', golfer);
+        if (!p) return alert('No Tuna entry found for that golfer.');
+        p.tunaStatus = type === 'madeCut' ? 'Made Cut' : 'Missed Cut';
+        addEventLog(`${golfer} ${type === 'madeCut' ? 'made the cut' : 'missed the cut'} — ${p.name} updated in Tuna.`);
+      }
+
+      if (type === 'note') {
+        const note = noteInput.value.trim();
+        if (!note) return alert('Write a note first.');
+        addEventLog(note);
+        noteInput.value = '';
+      }
+
+      saveState();
+      render();
+    }
+
+    function recalcSurvivor() {
+      snapshot();
+
+      state.participants.forEach(p => {
+        p.survivorAlive = true;
+        p.survivorEliminatedRound = null;
+      });
+
+      for (let round = 1; round <= 4; round++) {
+        const alive = state.participants.filter(p => p.survivorAlive);
+        const scored = alive.filter(p => p.survivorScores[round] !== null);
+        if (scored.length < 4) continue;
+
+        const sorted = [...scored].sort((a, b) => b.survivorScores[round] - a.survivorScores[round]);
+        const toEliminate = sorted.slice(0, 3);
+        toEliminate.forEach(p => {
+          p.survivorAlive = false;
+          p.survivorEliminatedRound = round;
+        });
+
+        if (toEliminate.length) {
+          addEventLog(`Survivor recalculated for Round ${round} — eliminated: ${toEliminate.map(p => `${p.name} (${p.Survivor} ${scoreDisplay(p.survivorScores[round])})`).join(', ')}.`);
+        }
+      }
+
+      saveState();
+      render();
+    }
+
+    function finalizeReverseDubStatuses() {
+      state.participants.forEach(p => {
+        p.reverseDubAlive = true;
+        p.reverseDubEliminatedRound = null;
+        for (let round = 1; round <= 4; round++) {
+          if (!p.reverseDubAlive) continue;
+          const anyEventLoggedForFuture = state.events.length >= 0;
+          if (round < Number(roundSelect.value) || p.reverseDubAdvancedRounds[round]) {
+            if (!p.reverseDubAdvancedRounds[round] && p.reverseDubEliminatedRound === null && round < Number(roundSelect.value)) {
+              p.reverseDubAlive = false;
+              p.reverseDubEliminatedRound = round;
+            }
+          }
+        }
+      });
+    }
+
+    function undoLast() {
+      const prev = state.history.pop();
+      if (!prev) return;
+      state.participants = JSON.parse(prev);
+      state.events.shift();
+      saveState();
+      render();
+    }
+
+    function resetAll() {
+      if (!confirm('Reset the entire scoreboard?')) return;
+      state = createInitialState();
+      saveState();
+      render();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'masters-pool-scoreboard.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSONFile(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          state = JSON.parse(e.target.result);
+          saveState();
+          render();
+        } catch {
+          alert('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function statusTag(text, cls) {
+      return `<span class="tag ${cls}">${text}</span>`;
+    }
+
+    function renderSummary() {
+      const sortedByBitw = [...state.participants].sort((a, b) => b.bitwPoints - a.bitwPoints);
+      const leader = sortedByBitw[0];
+      document.getElementById('leaderCard').textContent = leader ? leader.name : '—';
+      document.getElementById('bitwHighCard').textContent = leader ? leader.bitwPoints : '0';
+      document.getElementById('bigDubAliveCard').textContent = state.participants.filter(p => p.bigDubAlive).length;
+      document.getElementById('reverseAdvancedCard').textContent = state.participants.filter(p => p.reverseDubAlive).length;
+      document.getElementById('tunaMadeCard').textContent = state.participants.filter(p => p.tunaStatus === 'Made Cut').length;
+    }
+
+    function renderScoreboard() {
+      finalizeReverseDubStatuses();
+      const body = document.getElementById('scoreboardBody');
+      const rows = [...state.participants]
+        .sort((a, b) => b.bitwPoints - a.bitwPoints || a.name.localeCompare(b.name))
+        .map(p => {
+          const survivorStatus = p.survivorAlive
+            ? statusTag('Alive', 'alive')
+            : statusTag(`Out R${p.survivorEliminatedRound}`, 'out');
+
+          let reverseText = 'Alive';
+          let reverseClass = 'alive';
+          if (p.reverseDubEliminatedRound) {
+            reverseText = `Out R${p.reverseDubEliminatedRound}`;
+            reverseClass = 'out';
+          } else {
+            const advancedRounds = Object.entries(p.reverseDubAdvancedRounds)
+              .filter(([, v]) => v)
+              .map(([k]) => `R${k}`)
+              .join(', ');
+            if (advancedRounds) reverseText = `Advanced ${advancedRounds}`;
+          }
+
+          const tunaClass = p.tunaStatus === 'Made Cut' ? 'made' : p.tunaStatus === 'Missed Cut' ? 'missed' : 'neutral';
+
+          return `
+            <tr>
+              <td><strong>${p.name}</strong></td>
+              <td>${p.bitwPoints} <span class="small">(${p.birdies}B / ${p.eagles}E)</span></td>
+              <td>${p.BITW}</td>
+              <td>${survivorStatus}<div class="small">${Object.entries(p.survivorScores).map(([r,s]) => `R${r}: ${scoreDisplay(s)}`).join(' · ')}</div></td>
+              <td>${p.bigDubAlive ? statusTag('Alive', 'alive') : statusTag(`Out R${p.bigDubDoubleRound}`, 'out')}</td>
+              <td>${statusTag(reverseText, reverseClass)}</td>
+              <td>${statusTag(p.tunaStatus, tunaClass)}</td>
+            </tr>
+          `;
+        }).join('');
+      body.innerHTML = rows;
+    }
+
+    function renderGolferMap() {
+      const golfers = getAllGolfers();
+      const body = document.getElementById('golferMapBody');
+      body.innerHTML = golfers.map(g => {
+        const bitw = findParticipantByGolfer('BITW', g)?.name || '—';
+        const survivor = findParticipantByGolfer('Survivor', g)?.name || '—';
+        const bigDub = findParticipantByGolfer('BigDub', g)?.name || '—';
+        const reverseDub = findParticipantByGolfer('ReverseDub', g)?.name || '—';
+        const tuna = findParticipantByGolfer('Tuna', g)?.name || '—';
+        return `
+          <tr>
+            <td><strong>${g}</strong></td>
+            <td>${bitw}</td>
+            <td>${survivor}</td>
+            <td>${bigDub}</td>
+            <td>${reverseDub}</td>
+            <td>${tuna}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderEventLog() {
+      const el = document.getElementById('eventLog');
+      if (!state.events.length) {
+        el.innerHTML = '<div class="event-item"><strong>No updates yet.</strong><div class="small">Start logging birdies, eagles, doubles, round scores, and cut results.</div></div>';
+        return;
+      }
+      el.innerHTML = state.events.map(e => `
+        <div class="event-item">
+          <div><strong>${e.message}</strong></div>
+          <div class="small">${e.time}</div>
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      populateGolferSelect();
+      renderSummary();
+      renderScoreboard();
+      renderGolferMap();
+      renderEventLog();
+    }
+
+    eventType.addEventListener('change', () => {
+      scoreFieldWrap.style.display = eventType.value === 'survivorScore' ? 'block' : 'none';
+      noteFieldWrap.style.display = eventType.value === 'note' ? 'block' : 'none';
+    });
+
+    document.getElementById('applyEventBtn').addEventListener('click', applyEvent);
+    document.getElementById('recalcSurvivorBtn').addEventListener('click', recalcSurvivor);
+    document.getElementById('undoBtn').addEventListener('click', undoLast);
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    document.getElementById('exportBtn').addEventListener('click', exportJSON);
+    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) importJSONFile(file);
+    });
+
+    render();
+  </script>
+</body>
+</html>lu
